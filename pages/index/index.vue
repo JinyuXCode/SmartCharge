@@ -1,5 +1,5 @@
 <template>
-	<view class="index-page">
+	<view class="index-page" :class="{ 'index-page--map': isMapView }">
 		<view class="index-header" :style="{ paddingTop: `${statusBarHeight}px` }">
 			<view class="index-header__bar" :style="headerBarStyle">
 				<view
@@ -14,20 +14,24 @@
 				</view>
 				<view
 					class="index-header__map"
-					aria-label="地图"
+					:aria-label="isMapView ? '列表' : '地图'"
 					aria-role="button"
 					hover-class="index-header__map--pressed"
 					@tap="handleMapTap"
 				>
-					<image class="index-header__map-icon" src="/static/index/map.png" mode="aspectFit" />
+					<image
+						class="index-header__map-icon"
+						:src="isMapView ? '/static/index/list.png' : '/static/index/map.png'"
+						mode="aspectFit"
+					/>
 				</view>
 			</view>
 		</view>
-		<view class="index-header-placeholder" :style="{ height: `${headerHeight}px` }" />
-		<view class="index-banner">
+		<view v-if="!isMapView" class="index-header-placeholder" :style="{ height: `${headerHeight}px` }" />
+		<view v-show="!isMapView" class="index-banner">
 			<image class="index-banner__image" src="/static/index/banner.png" mode="aspectFill" />
 		</view>
-		<view class="station-list">
+		<view v-show="!isMapView" class="station-list">
 			<view class="station-filters-slot">
 				<view
 					class="station-filters-shell"
@@ -121,6 +125,16 @@
 				</view>
 			</view>
 		</view>
+		<view v-if="isMapView" class="index-map">
+			<map
+				class="index-map__canvas"
+				:latitude="mapCenter.latitude"
+				:longitude="mapCenter.longitude"
+				:scale="mapScale"
+				:markers="stationMarkers"
+				:show-location="userLocation !== null"
+			/>
+		</view>
 		<view class="index-bottom-nav">
 			<bottom-nav current="home" />
 		</view>
@@ -128,8 +142,9 @@
 </template>
 
 <script setup>
-	import { ref } from 'vue'
+	import { computed, nextTick, ref, watch } from 'vue'
 	import { onPageScroll } from '@dcloudio/uni-app'
+	import { userLocation } from '../../services/location.js'
 
 	const systemInfo = uni.getSystemInfoSync()
 	const statusBarHeight = systemInfo.statusBarHeight || 0
@@ -138,14 +153,22 @@
 	let navRightPadding = 0
 	let menuButtonGap = 8
 	let navContentTop = 0
+	let listScrollTop = 0
 
+	const isMapView = ref(false)
+	const mapScale = ref(14)
+	const focusedMapScale = 15
+	const defaultMapCenter = { latitude: 35.057484, longitude: 111.009106 }
+	const mapCenter = computed(() => userLocation.value ?? defaultMapCenter)
 	const stationFilters = ['全部', '直流快充', '交流慢充', '仅看空闲', '3Km内', '价格最低']
 	const activeStationFilter = ref(stationFilters[0])
 	const stationFiltersFixed = ref(false)
-	const mockStations = [
+	const mockStationTemplates = [
 		{
 			id: 1,
 			titile: '智充·科技园充电站',
+			latitudeOffset: 0.0047,
+			longitudeOffset: -0.0038,
 			hot: true,
 			distance: '0.8km',
 			park: '充电免停 2 小时',
@@ -159,6 +182,8 @@
 		{
 			id: 2,
 			titile: '星河广场超级充电站',
+			latitudeOffset: 0.0068,
+			longitudeOffset: 0.0037,
 			hot: true,
 			distance: '1.2km',
 			park: '充电免停 3 小时',
@@ -172,6 +197,8 @@
 		{
 			id: 3,
 			titile: '滨江公园充电站',
+			latitudeOffset: -0.0042,
+			longitudeOffset: 0.0042,
 			hot: false,
 			distance: '2.1km',
 			park: '首小时 5 元，之后 2 元/小时',
@@ -185,6 +212,8 @@
 		{
 			id: 4,
 			titile: '智充·总部基地充电站',
+			latitudeOffset: -0.0068,
+			longitudeOffset: -0.0029,
 			hot: false,
 			distance: '2.8km',
 			park: '凭充电订单免停 2 小时',
@@ -198,6 +227,8 @@
 		{
 			id: 5,
 			titile: '万象城快充站',
+			latitudeOffset: 0.0008,
+			longitudeOffset: 0.0014,
 			hot: true,
 			distance: '3.4km',
 			park: '充电满 50 元免停 2 小时',
@@ -209,6 +240,31 @@
 			}
 		}
 	]
+
+	const mockStations = computed(() => {
+		const { latitude, longitude } = mapCenter.value
+		return mockStationTemplates.map(({ latitudeOffset, longitudeOffset, ...station }) => ({
+			...station,
+			latitude: latitude + latitudeOffset,
+			longitude: longitude + longitudeOffset
+		}))
+	})
+
+	const stationMarkers = computed(() => mockStations.value.map(station => ({
+		id: station.id,
+		latitude: station.latitude,
+		longitude: station.longitude,
+		iconPath: '/static/index/icon.png',
+		width: 24,
+		height: 24,
+		label: {
+			content: `¥${station.price.toFixed(2)}/度`,
+			color: '#FFFFFF',
+			bgColor: '#1F283B',
+			borderRadius: 8,
+			padding: 5
+		}
+	})))
 
 	// #ifdef MP-ALIPAY
 	navRightPadding = 124
@@ -236,6 +292,10 @@
 	}
 
 	function handlePageScroll({ scrollTop }) {
+		if (isMapView.value) {
+			return
+		}
+		listScrollTop = scrollTop
 		const shouldFixFilters = scrollTop >= stationFiltersStickyThreshold
 		if (stationFiltersFixed.value !== shouldFixFilters) {
 			stationFiltersFixed.value = shouldFixFilters
@@ -244,10 +304,29 @@
 
 	onPageScroll(handlePageScroll)
 
+	watch(isMapView, (mapVisible, _previousMapView, onCleanup) => {
+		if (!mapVisible || mapScale.value === focusedMapScale) {
+			return
+		}
+		const zoomTimer = setTimeout(() => {
+			mapScale.value = focusedMapScale
+		}, 180)
+		onCleanup(() => clearTimeout(zoomTimer))
+	}, { flush: 'post' })
+
 	function handleSearchTap() {
 	}
 
-	function handleMapTap() {
+	async function handleMapTap() {
+		const scrollTop = listScrollTop
+		isMapView.value = !isMapView.value
+		if (isMapView.value || scrollTop <= 0) {
+			return
+		}
+		await nextTick()
+		if (!isMapView.value) {
+			uni.pageScrollTo({ scrollTop, duration: 0 })
+		}
 	}
 
 	function selectStationFilter(filter) {
@@ -261,6 +340,12 @@
 		background-color: #0A0E1A;
 	}
 
+	.index-page--map {
+		display: flex;
+		flex-direction: column;
+		height: 100vh;
+	}
+
 	.index-header {
 		position: fixed;
 		top: 0;
@@ -268,6 +353,11 @@
 		left: 0;
 		z-index: 30;
 		background-color: #0F1520;
+	}
+
+	.index-page--map .index-header {
+		position: relative;
+		flex-shrink: 0;
 	}
 
 	.index-header-placeholder {
@@ -341,6 +431,31 @@
 	.index-header__map-icon {
 		width: 48rpx;
 		height: 48rpx;
+	}
+
+	/* #ifdef MP-ALIPAY */
+	.index-header__map-icon {
+		transform: translateX(-10rpx);
+	}
+	/* #endif */
+
+	.index-map {
+		flex: 1;
+		min-height: 0;
+	}
+
+	.index-map__canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.index-page--map .index-bottom-nav {
+		position: fixed;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 10;
 	}
 
 	.index-banner {

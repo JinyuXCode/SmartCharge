@@ -37,5 +37,36 @@
 		"backgroundColor": "#0A0E1A",
 		"backgroundTextStyle": "light"
 	},
+	"tabBar": {
+		"color": "#4A4A50",
+		"selectedColor": "#FFFFFF",
+		"backgroundColor": "#0B0B0E",
+		"list": [
+			{
+				"pagePath": "pages/index/index",
+				"text": "首页",
+				"iconPath": "static/tabbar/home-active.png",
+				"selectedIconPath": "static/tabbar/home.png"
+			},
+			{
+				"pagePath": "pages/store/store",
+				"text": "商城",
+				"iconPath": "static/tabbar/store-active.png",
+				"selectedIconPath": "static/tabbar/store.png"
+			},
+			{
+				"pagePath": "pages/wallet/wallet",
+				"text": "钱包",
+				"iconPath": "static/tabbar/wallet-active.png",
+				"selectedIconPath": "static/tabbar/wallet.png"
+			},
+			{
+				"pagePath": "pages/mine/mine",
+				"text": "我的",
+				"iconPath": "static/tabbar/mine-active.png",
+				"selectedIconPath": "static/tabbar/mine.png"
+			}
+		]
+	},
 	"uniIdRouter": {}
 }

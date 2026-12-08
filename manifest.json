@@ -54,7 +54,13 @@
         "setting" : {
             "urlCheck" : false
         },
-        "usingComponents" : true
+        "usingComponents" : true,
+		"requiredPrivateInfos" : ["getLocation"],
+        "permission" : {
+            "scope.userLocation" : {
+                "desc" : "用于地图定位为用户提供充电桩位置及导航服务"
+            }
+        }
     },
     "mp-alipay" : {
         "usingComponents" : true

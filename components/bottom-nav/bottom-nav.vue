@@ -28,6 +28,8 @@
 </template>
 
 <script setup>
+	import { onMounted } from 'vue'
+
 	const props = defineProps({
 		current: {
 			type: String,
@@ -44,6 +46,8 @@
 	]
 
 	let actionPending = false
+
+	onMounted(() => uni.hideTabBar({ animation: false }))
 
 	function iconPath(item) {
 		if (item.id === 'scan') {
@@ -63,7 +67,7 @@
 		actionPending = true
 		try {
 			if (item.url) {
-				await uni.reLaunch({ url: item.url })
+				await uni.switchTab({ url: item.url })
 			} else {
 				await uni.scanCode({})
 				uni.showToast({ title: '扫码成功', icon: 'success' })
