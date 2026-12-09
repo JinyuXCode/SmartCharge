@@ -337,7 +337,7 @@
 <style scoped>
 	.index-page {
 		min-height: 100vh;
-		background-color: #0A0E1A;
+		background-color: var(--smart-bg-color);
 	}
 
 	.index-page--map {
@@ -352,7 +352,7 @@
 		right: 0;
 		left: 0;
 		z-index: 30;
-		background-color: #0F1520;
+		background-color: #fff;
 	}
 
 	.index-page--map .index-header {
@@ -387,7 +387,7 @@
 		padding: 0 24rpx;
 		border: 2rpx solid #64748B;
 		border-radius: 36rpx;
-		background-color: #1F283B;
+		background-color: #EFEFEF;
 		box-sizing: border-box;
 		overflow: hidden;
 	}
@@ -407,7 +407,7 @@
 		min-width: 0;
 		margin-left: 16rpx;
 		overflow: hidden;
-		color: #7E8AA3;
+		color: #64748B;
 		font-size: 24rpx;
 		line-height: 32rpx;
 		white-space: nowrap;
@@ -488,8 +488,8 @@
 		z-index: 20;
 		height: 112rpx;
 		padding: 24rpx;
-		background-color: #0A0E1A;
-		box-shadow: 0 8rpx 16rpx rgba(10, 14, 26, 0.9);
+		background-color: #fff;
+		box-shadow: 0 8rpx 16rpx rgba(10, 14, 26, 0.1);
 	}
 
 	.station-filters {
@@ -513,7 +513,7 @@
 		border-radius: 32rpx;
 		background-color: var(--smart-card-color);
 		box-sizing: border-box;
-		color: #A8B0C4;
+		color: #5F6762;
 		font-size: 24rpx;
 		line-height: 1;
 	}
@@ -523,8 +523,8 @@
 	}
 
 	.station-filter--active {
-		border-color: #6366F1;
-		background-color: #6366F1;
+		border-color: #011E4F;
+		background-color: #011E4F;
 		color: #FFFFFF;
 	}
 
@@ -541,6 +541,7 @@
 		border: 2rpx solid var(--smart-border-color);
 		border-radius: 32rpx;
 		background-color: var(--smart-card-color);
+		box-shadow: 0 6rpx 16rpx rgba(1, 30, 79, 0.08);
 		box-sizing: border-box;
 	}
 
@@ -609,9 +610,9 @@
 		padding: 0 12rpx;
 		margin-top: 12rpx;
 		border-radius: 4rpx;
-		background-color: rgba(187, 187, 187, 0.11);
+		background-color: #E6E8EC;
 		box-sizing: border-box;
-		color: #64748B;
+		color: #0C1424;
 	}
 
 	.station-card__park-symbol {
@@ -651,7 +652,7 @@
 	}
 
 	.station-card__price-value {
-		color: #68E8FF;
+		color: #011E4F;
 		font-size: 64rpx;
 		font-weight: 700;
 		line-height: 64rpx;
@@ -659,7 +660,7 @@
 
 	.station-card__price-unit {
 		margin-left: 4rpx;
-		color: #64748B;
+		color: var(--smart-text-secondary);
 		font-size: 24rpx;
 		line-height: 24rpx;
 	}
@@ -676,7 +677,7 @@
 		flex-shrink: 0;
 		align-items: stretch;
 		height: 34rpx;
-		margin-left: 8rpx;
+		margin-left: 14rpx;
 		border-radius: 4rpx;
 		background-color: rgba(187, 187, 187, 0.11);
 		overflow: hidden;

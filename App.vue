@@ -17,11 +17,11 @@
 
 <style>
 	page {
-		--smart-bg-color: #0A0E1A;
-		--smart-card-color: #111827;
-		--smart-border-color: #1E3A5F;
-		--smart-text-color: #F8FAFC;
-		--smart-text-secondary: #94A3B8;
+		--smart-bg-color: #EFEFEF;
+		--smart-card-color: #fff;
+		--smart-border-color: #E6E8E4;
+		--smart-text-color: #000;
+		--smart-text-secondary: #5F6762;
 
 		min-height: 100vh;
 		background-color: var(--smart-bg-color);

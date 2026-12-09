@@ -31,16 +31,16 @@
 		}
 	],
 	"globalStyle": {
-		"navigationBarTextStyle": "white",
+		"navigationBarTextStyle": "black",
 		"navigationBarTitleText": "智充",
-		"navigationBarBackgroundColor": "#0A0E1A",
-		"backgroundColor": "#0A0E1A",
+		"navigationBarBackgroundColor": "#fff",
+		"backgroundColor": "#fff",
 		"backgroundTextStyle": "light"
 	},
 	"tabBar": {
-		"color": "#4A4A50",
-		"selectedColor": "#FFFFFF",
-		"backgroundColor": "#0B0B0E",
+		"color": "#7C86A0",
+		"selectedColor": "#011E4F",
+		"backgroundColor": "#fff",
 		"list": [
 			{
 				"pagePath": "pages/index/index",

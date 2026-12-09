@@ -97,8 +97,8 @@
 		left: 0;
 		z-index: 10;
 		padding-bottom: env(safe-area-inset-bottom);
-		border-top: 1rpx solid #1E3A5F;
-		background-color: #0B0B0E;
+		border-top: 1rpx solid #E6E8E4;
+		background-color: #fff;
 	}
 
 	.bottom-nav__items {
@@ -113,13 +113,13 @@
 		align-items: center;
 		justify-content: center;
 		min-width: 0;
-		color: #4A4A50;
+		color: #7C86A0;
 		font-size: 24rpx;
 		line-height: 32rpx;
 	}
 
 	.bottom-nav__item--current {
-		color: #FFFFFF;
+		color: #011E4F;
 	}
 
 	.bottom-nav__item--pressed {
