@@ -57,72 +57,7 @@
 				</view>
 			</view>
 			<view class="station-cards">
-				<view
-					v-for="station in mockStations"
-					:key="station.id"
-					class="station-card"
-				>
-					<view class="station-card__header">
-						<view class="station-card__title-row">
-							<image class="station-card__title-icon" src="/static/index/icon.png" mode="aspectFit" />
-							<text class="station-card__title">{{ station.titile }}</text>
-							<image
-								v-if="station.hot"
-								class="station-card__hot"
-								src="/static/index/hot.png"
-								mode="aspectFit"
-							/>
-						</view>
-						<view class="station-card__distance">
-							<image
-								class="station-card__distance-icon"
-								src="/static/index/navigation.png"
-								mode="aspectFit"
-							/>
-							<text>{{ station.distance }}</text>
-						</view>
-					</view>
-					<view class="station-card__park-tag">
-						<text class="station-card__park-symbol">P</text>
-						<text class="station-card__park-name">{{ station.park }}</text>
-					</view>
-					<view class="station-card__footer">
-						<view class="station-card__price">
-							<text class="station-card__price-label">￥</text>
-							<text class="station-card__price-value">{{ station.price.toFixed(2) }}</text>
-							<text class="station-card__price-unit">/度</text>
-						</view>
-						<view class="station-card__piles">
-							<view
-								v-if="station.piles.slow[1] > 0"
-								class="station-card__pile station-card__pile--slow"
-							>
-								<text class="station-card__pile-type">慢</text>
-								<text class="station-card__pile-count">
-									{{ station.piles.slow[0] }}/{{ station.piles.slow[1] }}
-								</text>
-							</view>
-							<view
-								v-if="station.piles.fast[1] > 0"
-								class="station-card__pile station-card__pile--fast"
-							>
-								<text class="station-card__pile-type">快</text>
-								<text class="station-card__pile-count">
-									{{ station.piles.fast[0] }}/{{ station.piles.fast[1] }}
-								</text>
-							</view>
-							<view
-								v-if="station.piles.speeding[1] > 0"
-								class="station-card__pile station-card__pile--speeding"
-							>
-								<text class="station-card__pile-type">超</text>
-								<text class="station-card__pile-count">
-									{{ station.piles.speeding[0] }}/{{ station.piles.speeding[1] }}
-								</text>
-							</view>
-						</view>
-					</view>
-				</view>
+				<station-card v-for="station in filteredStations" :key="station.id" :station="station" />
 			</view>
 		</view>
 		<view v-if="isMapView" class="index-map">
@@ -133,9 +68,35 @@
 				:scale="mapScale"
 				:markers="stationMarkers"
 				:show-location="userLocation !== null"
-			/>
+				@markertap="selectMapStation"
+				@callouttap="selectMapStation"
+				@tap="clearMapStation"
+			>
+				<!-- #ifdef MP-WEIXIN -->
+				<cover-view slot="callout">
+					<cover-view
+						v-for="station in mockStations"
+						:key="station.id"
+						:marker-id="station.id"
+						class="index-map__callout"
+						@tap.stop="selectedStation = station"
+					>
+						<cover-view class="index-map__callout-shadow" />
+						<cover-view class="index-map__callout-tip" />
+						<cover-view class="index-map__callout-price">
+							<cover-view>¥</cover-view>
+							<cover-view class="index-map__callout-value">{{ station.price.toFixed(2) }}</cover-view>
+							<cover-view>/度</cover-view>
+						</cover-view>
+					</cover-view>
+				</cover-view>
+				<!-- #endif -->
+			</map>
 		</view>
 		<view class="index-bottom-nav">
+			<view v-if="isMapView && selectedStation" class="index-map__station">
+				<station-card :station="selectedStation" />
+			</view>
 			<bottom-nav current="home" />
 		</view>
 	</view>
@@ -155,20 +116,20 @@
 	let navContentTop = 0
 	let listScrollTop = 0
 
+	const initialMapScale = 14
+	const targetMapScale = 16
 	const isMapView = ref(false)
-	const mapScale = ref(14)
-	const focusedMapScale = 15
-	const defaultMapCenter = { latitude: 35.057484, longitude: 111.009106 }
-	const mapCenter = computed(() => userLocation.value ?? defaultMapCenter)
+	const mapScale = ref(initialMapScale)
+	const selectedStation = ref(null)
 	const stationFilters = ['全部', '直流快充', '交流慢充', '仅看空闲', '3Km内', '价格最低']
 	const activeStationFilter = ref(stationFilters[0])
 	const stationFiltersFixed = ref(false)
-	const mockStationTemplates = [
+	const mockStations = [
 		{
 			id: 1,
 			titile: '智充·科技园充电站',
-			latitudeOffset: 0.0047,
-			longitudeOffset: -0.0038,
+			latitude: 35.038626,
+			longitude: 111.007755,
 			hot: true,
 			distance: '0.8km',
 			park: '充电免停 2 小时',
@@ -182,8 +143,8 @@
 		{
 			id: 2,
 			titile: '星河广场超级充电站',
-			latitudeOffset: 0.0068,
-			longitudeOffset: 0.0037,
+			latitude: 35.039347,
+			longitude: 111.027891,
 			hot: true,
 			distance: '1.2km',
 			park: '充电免停 3 小时',
@@ -197,23 +158,23 @@
 		{
 			id: 3,
 			titile: '滨江公园充电站',
-			latitudeOffset: -0.0042,
-			longitudeOffset: 0.0042,
+			latitude: 35.028451,
+			longitude: 110.978879,
 			hot: false,
 			distance: '2.1km',
 			park: '首小时 5 元，之后 2 元/小时',
 			price: 0.98,
 			piles: {
 				slow: [10, 16],
-				fast: [2, 6],
+				fast: [0, 0],
 				speeding: [0, 0]
 			}
 		},
 		{
 			id: 4,
 			titile: '智充·总部基地充电站',
-			latitudeOffset: -0.0068,
-			longitudeOffset: -0.0029,
+			latitude: 35.052913,
+			longitude: 111.002848,
 			hot: false,
 			distance: '2.8km',
 			park: '凭充电订单免停 2 小时',
@@ -227,8 +188,8 @@
 		{
 			id: 5,
 			titile: '万象城快充站',
-			latitudeOffset: 0.0008,
-			longitudeOffset: 0.0014,
+			latitude: 35.050068,
+			longitude: 111.032714,
 			hot: true,
 			distance: '3.4km',
 			park: '充电满 50 元免停 2 小时',
@@ -238,33 +199,148 @@
 				fast: [1, 8],
 				speeding: [3, 4]
 			}
+		},
+		{
+			id: 6,
+			titile: '盐湖西城快充站',
+			latitude: 35.039455,
+			longitude: 110.979786,
+			hot: false,
+			distance: '3.7km',
+			park: '充电免停 2 小时',
+			price: 1.16,
+			piles: {
+				slow: [0, 0],
+				fast: [9, 14],
+				speeding: [2, 4]
+			}
+		},
+		{
+			id: 7,
+			titile: '智充·盐湖南城充电站',
+			latitude: 35.027770,
+			longitude: 111.006291,
+			hot: true,
+			distance: '4.1km',
+			park: '充电免停 3 小时',
+			price: 1.32,
+			piles: {
+				slow: [4, 8],
+				fast: [6, 10],
+				speeding: [1, 2]
+			}
+		},
+		{
+			id: 8,
+			titile: '盐湖东城超级充电站',
+			latitude: 35.027382,
+			longitude: 111.035055,
+			hot: true,
+			distance: '4.5km',
+			park: '凭充电订单免停 2 小时',
+			price: 1.49,
+			piles: {
+				slow: [2, 6],
+				fast: [8, 12],
+				speeding: [4, 8]
+			}
+		},
+		{
+			id: 9,
+			titile: '盐湖西环社区充电站',
+			latitude: 35.050858,
+			longitude: 110.978555,
+			hot: false,
+			distance: '4.9km',
+			park: '首小时 3 元，之后 2 元/小时',
+			price: 0.92,
+			piles: {
+				slow: [0, 12],
+				fast: [0, 6],
+				speeding: [0, 0]
+			}
+		},
+		{
+			id: 10,
+			titile: '智充·盐湖北城充电站',
+			latitude: 35.059013,
+			longitude: 111.006362,
+			hot: false,
+			distance: '5.5km',
+			park: '充电免停 2 小时',
+			price: 1.22,
+			piles: {
+				slow: [5, 10],
+				fast: [6, 12],
+				speeding: [2, 4]
+			}
+		},
+		{
+			id: 11,
+			titile: '盐湖东北快充站',
+			latitude: 35.064773,
+			longitude: 111.035963,
+			hot: true,
+			distance: '6.1km',
+			park: '充电满 30 元免停 2 小时',
+			price: 1.38,
+			piles: {
+				slow: [3, 8],
+				fast: [7, 12],
+				speeding: [3, 6]
+			}
 		}
 	]
 
-	const mockStations = computed(() => {
-		const { latitude, longitude } = mapCenter.value
-		return mockStationTemplates.map(({ latitudeOffset, longitudeOffset, ...station }) => ({
-			...station,
-			latitude: latitude + latitudeOffset,
-			longitude: longitude + longitudeOffset
-		}))
+	const filteredStations = computed(() => {
+		switch (activeStationFilter.value) {
+			case '直流快充':
+				return mockStations.filter(({ piles }) => piles.fast[1] > 0 || piles.speeding[1] > 0)
+			case '交流慢充':
+				return mockStations.filter(({ piles }) => piles.slow[1] > 0)
+			case '仅看空闲':
+				return mockStations.filter(({ piles }) => Object.values(piles).some(([available]) => available > 0))
+			case '3Km内':
+				return mockStations.filter(station => Number.parseFloat(station.distance) <= 3)
+			case '价格最低':
+				return [...mockStations].sort((first, second) => first.price - second.price)
+			default:
+				return mockStations
+		}
 	})
 
-	const stationMarkers = computed(() => mockStations.value.map(station => ({
+	const stationLatitudes = mockStations.map(station => station.latitude)
+	const stationLongitudes = mockStations.map(station => station.longitude)
+	const south = Math.min(...stationLatitudes)
+	const north = Math.max(...stationLatitudes)
+	const west = Math.min(...stationLongitudes)
+	const east = Math.max(...stationLongitudes)
+	const stationMapCenter = { latitude: (south + north) / 2, longitude: (west + east) / 2 }
+	const mapCenter = computed(() => userLocation.value ?? stationMapCenter)
+
+	const stationMarkers = mockStations.map(station => ({
 		id: station.id,
 		latitude: station.latitude,
 		longitude: station.longitude,
-		iconPath: '/static/index/icon.png',
-		width: 24,
-		height: 24,
+		iconPath: '/static/index/point.png',
+		width: 1,
+		height: 1,
+		// #ifdef MP-WEIXIN
+		customCallout: {
+			display: 'ALWAYS'
+		},
+		// #endif
+		// #ifdef MP-ALIPAY
 		label: {
 			content: `¥${station.price.toFixed(2)}/度`,
-			color: '#FFFFFF',
-			bgColor: '#1F283B',
-			borderRadius: 8,
+			color: '#011E4F',
+			bgColor: '#FFFFFF',
+			fontSize: 12,
+			borderRadius: 5,
 			padding: 5
 		}
-	})))
+		// #endif
+	}))
 
 	// #ifdef MP-ALIPAY
 	navRightPadding = 124
@@ -305,20 +381,38 @@
 	onPageScroll(handlePageScroll)
 
 	watch(isMapView, (mapVisible, _previousMapView, onCleanup) => {
-		if (!mapVisible || mapScale.value === focusedMapScale) {
+		if (!mapVisible) {
 			return
 		}
-		const zoomTimer = setTimeout(() => {
-			mapScale.value = focusedMapScale
+		const zoomTimer = setInterval(() => {
+			mapScale.value += 1
+			if (mapScale.value === targetMapScale) {
+				clearInterval(zoomTimer)
+			}
 		}, 180)
-		onCleanup(() => clearTimeout(zoomTimer))
+		onCleanup(() => clearInterval(zoomTimer))
 	}, { flush: 'post' })
 
 	function handleSearchTap() {
 	}
 
+	function selectMapStation(event) {
+		const markerId = event.detail?.markerId ?? event.markerId
+		selectedStation.value = mockStations.find(station => station.id === Number(markerId)) ?? null
+	}
+
+	function clearMapStation(event) {
+		if ((event.detail?.markerId ?? event.markerId) == null) {
+			selectedStation.value = null
+		}
+	}
+
 	async function handleMapTap() {
 		const scrollTop = listScrollTop
+		selectedStation.value = null
+		if (!isMapView.value) {
+			mapScale.value = initialMapScale
+		}
 		isMapView.value = !isMapView.value
 		if (isMapView.value || scrollTop <= 0) {
 			return
@@ -440,6 +534,8 @@
 	/* #endif */
 
 	.index-map {
+		position: relative;
+		z-index: 0;
 		flex: 1;
 		min-height: 0;
 	}
@@ -450,12 +546,69 @@
 		height: 100%;
 	}
 
+	/* #ifdef MP-WEIXIN */
+	.index-map__callout {
+		position: relative;
+		padding: 2px 3px 8px;
+	}
+
+	.index-map__callout-shadow {
+		position: absolute;
+		top: 3px;
+		right: 2px;
+		bottom: 6px;
+		left: 2px;
+		border-radius: 6px;
+		background-color: rgba(1, 30, 79, 0.12);
+		filter: blur(1px);
+	}
+
+	.index-map__callout-tip {
+		position: absolute;
+		bottom: 4px;
+		left: 50%;
+		width: 8px;
+		height: 8px;
+		margin-left: -4px;
+		background-color: #FFFFFF;
+		transform: rotate(45deg);
+	}
+
+	.index-map__callout-price {
+		position: relative;
+		display: flex;
+		align-items: baseline;
+		padding: 6px 8px;
+		border-radius: 5px;
+		background-color: #FFFFFF;
+		color: #64748B;
+		font-size: 10px;
+		line-height: 12px;
+		white-space: nowrap;
+	}
+
+	.index-map__callout-value {
+		margin: 0 2px;
+		color: #011E4F;
+		font-size: 18px;
+		font-weight: 700;
+		line-height: 22px;
+	}
+	/* #endif */
+
 	.index-page--map .index-bottom-nav {
 		position: fixed;
 		right: 0;
 		bottom: 0;
 		left: 0;
 		z-index: 10;
+	}
+
+	.index-map__station {
+		position: absolute;
+		right: 0;
+		bottom: 100%;
+		left: 0;
 	}
 
 	.index-banner {
@@ -530,203 +683,5 @@
 
 	.station-filter--pressed {
 		opacity: 0.72;
-	}
-
-	.station-card {
-		display: flex;
-		flex-direction: column;
-		height: 244rpx;
-		padding: 26rpx 28rpx;
-		margin: 0 32rpx 24rpx;
-		border: 2rpx solid var(--smart-border-color);
-		border-radius: 32rpx;
-		background-color: var(--smart-card-color);
-		box-shadow: 0 6rpx 16rpx rgba(1, 30, 79, 0.08);
-		box-sizing: border-box;
-	}
-
-	.station-card__header {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-	}
-
-	.station-card__title-row {
-		display: flex;
-		flex: 1;
-		align-items: center;
-		min-width: 0;
-		margin-right: 16rpx;
-	}
-
-	.station-card__title-icon {
-		flex-shrink: 0;
-		width: 36rpx;
-		height: 36rpx;
-		margin-right: 10rpx;
-	}
-
-	.station-card__title {
-		flex: 0 1 auto;
-		min-width: 0;
-		overflow: hidden;
-		color: var(--smart-text-color);
-		font-size: 30rpx;
-		font-weight: 600;
-		line-height: 40rpx;
-		white-space: nowrap;
-		text-overflow: ellipsis;
-	}
-
-	.station-card__hot {
-		flex-shrink: 0;
-		width: 78rpx;
-		height: 40rpx;
-		margin-left: 12rpx;
-	}
-
-	.station-card__distance {
-		display: flex;
-		flex-shrink: 0;
-		align-items: center;
-		color: var(--smart-text-secondary);
-		font-size: 24rpx;
-		line-height: 40rpx;
-	}
-
-	.station-card__distance-icon {
-		flex-shrink: 0;
-		width: 24rpx;
-		height: 24rpx;
-		margin-right: 4rpx;
-	}
-
-	.station-card__park-tag {
-		display: inline-flex;
-		align-self: flex-start;
-		align-items: center;
-		max-width: 100%;
-		height: 40rpx;
-		padding: 0 12rpx;
-		margin-top: 12rpx;
-		border-radius: 4rpx;
-		background-color: #E6E8EC;
-		box-sizing: border-box;
-		color: #0C1424;
-	}
-
-	.station-card__park-symbol {
-		flex-shrink: 0;
-		margin-right: 8rpx;
-		font-weight: 700;
-		font-size: 24rpx;
-		line-height: 40rpx;
-	}
-
-	.station-card__park-name {
-		min-width: 0;
-		overflow: hidden;
-		font-size: 24rpx;
-		line-height: 40rpx;
-		white-space: nowrap;
-		text-overflow: ellipsis;
-	}
-
-	.station-card__footer {
-		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		margin-top: auto;
-	}
-
-	.station-card__price {
-		display: flex;
-		align-items: flex-end;
-		flex-shrink: 0;
-		color: #64748B;
-	}
-
-	.station-card__price-label {
-		font-size: 24rpx;
-		line-height: 24rpx;
-	}
-
-	.station-card__price-value {
-		color: #011E4F;
-		font-size: 64rpx;
-		font-weight: 700;
-		line-height: 64rpx;
-	}
-
-	.station-card__price-unit {
-		margin-left: 4rpx;
-		color: var(--smart-text-secondary);
-		font-size: 24rpx;
-		line-height: 24rpx;
-	}
-
-	.station-card__piles {
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-		min-width: 0;
-	}
-
-	.station-card__pile {
-		display: inline-flex;
-		flex-shrink: 0;
-		align-items: stretch;
-		height: 34rpx;
-		margin-left: 14rpx;
-		border-radius: 4rpx;
-		background-color: rgba(187, 187, 187, 0.11);
-		overflow: hidden;
-		white-space: nowrap;
-	}
-
-	.station-card__pile-type {
-		display: flex;
-		flex-shrink: 0;
-		align-items: center;
-		justify-content: center;
-		width: 34rpx;
-		height: 34rpx;
-		color: #FFFFFF;
-		font-size: 22rpx;
-		font-weight: 600;
-		line-height: 1;
-	}
-
-	.station-card__pile-count {
-		display: flex;
-		align-items: center;
-		padding: 0 8rpx;
-		font-size: 22rpx;
-		font-weight: 600;
-		line-height: 1;
-	}
-
-	.station-card__pile--slow .station-card__pile-type {
-		background-color: #2DC863;
-	}
-
-	.station-card__pile--slow .station-card__pile-count {
-		color: #2DC863;
-	}
-
-	.station-card__pile--fast .station-card__pile-type {
-		background-color: #ED5904;
-	}
-
-	.station-card__pile--fast .station-card__pile-count {
-		color: #ED5904;
-	}
-
-	.station-card__pile--speeding .station-card__pile-type {
-		background-color: #FF2E20;
-	}
-
-	.station-card__pile--speeding .station-card__pile-count {
-		color: #FF2E20;
 	}
 </style>
