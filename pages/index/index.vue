@@ -57,7 +57,12 @@
 				</view>
 			</view>
 			<view class="station-cards">
-				<station-card v-for="station in filteredStations" :key="station.id" :station="station" />
+				<station-card
+					v-for="station in filteredStations"
+					:key="station.id"
+					:station="station"
+					@select="openStationDetail"
+				/>
 			</view>
 		</view>
 		<view v-if="isMapView" class="index-map">
@@ -79,6 +84,7 @@
 						:key="station.id"
 						:marker-id="station.id"
 						class="index-map__callout"
+						:class="{ 'index-map__callout--selected': selectedStation?.id === station.id }"
 						@tap.stop="selectedStation = station"
 					>
 						<cover-view class="index-map__callout-shadow" />
@@ -95,7 +101,7 @@
 		</view>
 		<view class="index-bottom-nav">
 			<view v-if="isMapView && selectedStation" class="index-map__station">
-				<station-card :station="selectedStation" />
+				<station-card :station="selectedStation" @select="openStationDetail" />
 			</view>
 			<bottom-nav current="home" />
 		</view>
@@ -105,6 +111,7 @@
 <script setup>
 	import { computed, nextTick, ref, watch } from 'vue'
 	import { onPageScroll } from '@dcloudio/uni-app'
+	import mockStations from '../../mock/stations.json'
 	import { userLocation } from '../../services/location.js'
 
 	const systemInfo = uni.getSystemInfoSync()
@@ -124,173 +131,6 @@
 	const stationFilters = ['全部', '直流快充', '交流慢充', '仅看空闲', '3Km内', '价格最低']
 	const activeStationFilter = ref(stationFilters[0])
 	const stationFiltersFixed = ref(false)
-	const mockStations = [
-		{
-			id: 1,
-			titile: '智充·科技园充电站',
-			latitude: 35.038626,
-			longitude: 111.007755,
-			hot: true,
-			distance: '0.8km',
-			park: '充电免停 2 小时',
-			price: 1.28,
-			piles: {
-				slow: [6, 12],
-				fast: [4, 8],
-				speeding: [1, 4]
-			}
-		},
-		{
-			id: 2,
-			titile: '星河广场超级充电站',
-			latitude: 35.039347,
-			longitude: 111.027891,
-			hot: true,
-			distance: '1.2km',
-			park: '充电免停 3 小时',
-			price: 1.45,
-			piles: {
-				slow: [3, 8],
-				fast: [7, 12],
-				speeding: [2, 6]
-			}
-		},
-		{
-			id: 3,
-			titile: '滨江公园充电站',
-			latitude: 35.028451,
-			longitude: 110.978879,
-			hot: false,
-			distance: '2.1km',
-			park: '首小时 5 元，之后 2 元/小时',
-			price: 0.98,
-			piles: {
-				slow: [10, 16],
-				fast: [0, 0],
-				speeding: [0, 0]
-			}
-		},
-		{
-			id: 4,
-			titile: '智充·总部基地充电站',
-			latitude: 35.052913,
-			longitude: 111.002848,
-			hot: false,
-			distance: '2.8km',
-			park: '凭充电订单免停 2 小时',
-			price: 1.18,
-			piles: {
-				slow: [2, 10],
-				fast: [5, 10],
-				speeding: [1, 2]
-			}
-		},
-		{
-			id: 5,
-			titile: '万象城快充站',
-			latitude: 35.050068,
-			longitude: 111.032714,
-			hot: true,
-			distance: '3.4km',
-			park: '充电满 50 元免停 2 小时',
-			price: 1.56,
-			piles: {
-				slow: [8, 10],
-				fast: [1, 8],
-				speeding: [3, 4]
-			}
-		},
-		{
-			id: 6,
-			titile: '盐湖西城快充站',
-			latitude: 35.039455,
-			longitude: 110.979786,
-			hot: false,
-			distance: '3.7km',
-			park: '充电免停 2 小时',
-			price: 1.16,
-			piles: {
-				slow: [0, 0],
-				fast: [9, 14],
-				speeding: [2, 4]
-			}
-		},
-		{
-			id: 7,
-			titile: '智充·盐湖南城充电站',
-			latitude: 35.027770,
-			longitude: 111.006291,
-			hot: true,
-			distance: '4.1km',
-			park: '充电免停 3 小时',
-			price: 1.32,
-			piles: {
-				slow: [4, 8],
-				fast: [6, 10],
-				speeding: [1, 2]
-			}
-		},
-		{
-			id: 8,
-			titile: '盐湖东城超级充电站',
-			latitude: 35.027382,
-			longitude: 111.035055,
-			hot: true,
-			distance: '4.5km',
-			park: '凭充电订单免停 2 小时',
-			price: 1.49,
-			piles: {
-				slow: [2, 6],
-				fast: [8, 12],
-				speeding: [4, 8]
-			}
-		},
-		{
-			id: 9,
-			titile: '盐湖西环社区充电站',
-			latitude: 35.050858,
-			longitude: 110.978555,
-			hot: false,
-			distance: '4.9km',
-			park: '首小时 3 元，之后 2 元/小时',
-			price: 0.92,
-			piles: {
-				slow: [0, 12],
-				fast: [0, 6],
-				speeding: [0, 0]
-			}
-		},
-		{
-			id: 10,
-			titile: '智充·盐湖北城充电站',
-			latitude: 35.059013,
-			longitude: 111.006362,
-			hot: false,
-			distance: '5.5km',
-			park: '充电免停 2 小时',
-			price: 1.22,
-			piles: {
-				slow: [5, 10],
-				fast: [6, 12],
-				speeding: [2, 4]
-			}
-		},
-		{
-			id: 11,
-			titile: '盐湖东北快充站',
-			latitude: 35.064773,
-			longitude: 111.035963,
-			hot: true,
-			distance: '6.1km',
-			park: '充电满 30 元免停 2 小时',
-			price: 1.38,
-			piles: {
-				slow: [3, 8],
-				fast: [7, 12],
-				speeding: [3, 6]
-			}
-		}
-	]
 
 	const filteredStations = computed(() => {
 		switch (activeStationFilter.value) {
@@ -318,7 +158,7 @@
 	const stationMapCenter = { latitude: (south + north) / 2, longitude: (west + east) / 2 }
 	const mapCenter = computed(() => userLocation.value ?? stationMapCenter)
 
-	const stationMarkers = mockStations.map(station => ({
+	const stationMarkers = computed(() => mockStations.map(station => ({
 		id: station.id,
 		latitude: station.latitude,
 		longitude: station.longitude,
@@ -333,14 +173,14 @@
 		// #ifdef MP-ALIPAY
 		label: {
 			content: `¥${station.price.toFixed(2)}/度`,
-			color: '#011E4F',
-			bgColor: '#FFFFFF',
+			color: selectedStation.value?.id === station.id ? '#FFFFFF' : '#011E4F',
+			bgColor: selectedStation.value?.id === station.id ? '#011E4F' : '#FFFFFF',
 			fontSize: 12,
 			borderRadius: 5,
 			padding: 5
 		}
 		// #endif
-	}))
+	})))
 
 	// #ifdef MP-ALIPAY
 	navRightPadding = 124
@@ -425,6 +265,10 @@
 
 	function selectStationFilter(filter) {
 		activeStationFilter.value = filter
+	}
+
+	function openStationDetail(id) {
+		uni.navigateTo({ url: `/pages/siteDetail/siteDetail?id=${id}` })
 	}
 </script>
 
@@ -593,6 +437,16 @@
 		font-size: 18px;
 		font-weight: 700;
 		line-height: 22px;
+	}
+
+	.index-map__callout--selected .index-map__callout-tip,
+	.index-map__callout--selected .index-map__callout-price {
+		background-color: #011E4F;
+	}
+
+	.index-map__callout--selected .index-map__callout-price,
+	.index-map__callout--selected .index-map__callout-value {
+		color: #FFFFFF;
 	}
 	/* #endif */
 

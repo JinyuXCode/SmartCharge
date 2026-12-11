@@ -1,0 +1,167 @@
+[
+	{
+		"id": 1,
+		"name": "智充·科技园充电站",
+		"latitude": 35.038626,
+		"longitude": 111.007755,
+		"hot": true,
+		"distance": "0.8km",
+		"park": "充电免停 2 小时",
+		"price": 1.28,
+		"piles": {
+			"slow": [6, 12],
+			"fast": [4, 8],
+			"speeding": [1, 4]
+		}
+	},
+	{
+		"id": 2,
+		"name": "星河广场超级充电站",
+		"latitude": 35.039347,
+		"longitude": 111.027891,
+		"hot": true,
+		"distance": "1.2km",
+		"park": "充电免停 3 小时",
+		"price": 1.45,
+		"piles": {
+			"slow": [3, 8],
+			"fast": [7, 12],
+			"speeding": [2, 6]
+		}
+	},
+	{
+		"id": 3,
+		"name": "滨江公园充电站",
+		"latitude": 35.028451,
+		"longitude": 110.978879,
+		"hot": false,
+		"distance": "2.1km",
+		"park": "首小时 5 元，之后 2 元/小时",
+		"price": 0.98,
+		"piles": {
+			"slow": [10, 16],
+			"fast": [0, 0],
+			"speeding": [0, 0]
+		}
+	},
+	{
+		"id": 4,
+		"name": "智充·总部基地充电站",
+		"latitude": 35.052913,
+		"longitude": 111.002848,
+		"hot": false,
+		"distance": "2.8km",
+		"park": "凭充电订单免停 2 小时",
+		"price": 1.18,
+		"piles": {
+			"slow": [2, 10],
+			"fast": [5, 10],
+			"speeding": [1, 2]
+		}
+	},
+	{
+		"id": 5,
+		"name": "万象城快充站",
+		"latitude": 35.050068,
+		"longitude": 111.032714,
+		"hot": true,
+		"distance": "3.4km",
+		"park": "充电满 50 元免停 2 小时",
+		"price": 1.56,
+		"piles": {
+			"slow": [8, 10],
+			"fast": [1, 8],
+			"speeding": [3, 4]
+		}
+	},
+	{
+		"id": 6,
+		"name": "盐湖西城快充站",
+		"latitude": 35.039455,
+		"longitude": 110.979786,
+		"hot": false,
+		"distance": "3.7km",
+		"park": "充电免停 2 小时",
+		"price": 1.16,
+		"piles": {
+			"slow": [0, 0],
+			"fast": [9, 14],
+			"speeding": [2, 4]
+		}
+	},
+	{
+		"id": 7,
+		"name": "智充·盐湖南城充电站",
+		"latitude": 35.027770,
+		"longitude": 111.006291,
+		"hot": true,
+		"distance": "4.1km",
+		"park": "充电免停 3 小时",
+		"price": 1.32,
+		"piles": {
+			"slow": [4, 8],
+			"fast": [6, 10],
+			"speeding": [1, 2]
+		}
+	},
+	{
+		"id": 8,
+		"name": "盐湖东城超级充电站",
+		"latitude": 35.027382,
+		"longitude": 111.035055,
+		"hot": true,
+		"distance": "4.5km",
+		"park": "凭充电订单免停 2 小时",
+		"price": 1.49,
+		"piles": {
+			"slow": [2, 6],
+			"fast": [8, 12],
+			"speeding": [4, 8]
+		}
+	},
+	{
+		"id": 9,
+		"name": "盐湖西环社区充电站",
+		"latitude": 35.050858,
+		"longitude": 110.978555,
+		"hot": false,
+		"distance": "4.9km",
+		"park": "首小时 3 元，之后 2 元/小时",
+		"price": 0.92,
+		"piles": {
+			"slow": [0, 12],
+			"fast": [0, 6],
+			"speeding": [0, 0]
+		}
+	},
+	{
+		"id": 10,
+		"name": "智充·盐湖北城充电站",
+		"latitude": 35.059013,
+		"longitude": 111.006362,
+		"hot": false,
+		"distance": "5.5km",
+		"park": "充电免停 2 小时",
+		"price": 1.22,
+		"piles": {
+			"slow": [5, 10],
+			"fast": [6, 12],
+			"speeding": [2, 4]
+		}
+	},
+	{
+		"id": 11,
+		"name": "盐湖东北快充站",
+		"latitude": 35.064773,
+		"longitude": 111.035963,
+		"hot": true,
+		"distance": "6.1km",
+		"park": "充电满 30 元免停 2 小时",
+		"price": 1.38,
+		"piles": {
+			"slow": [3, 8],
+			"fast": [7, 12],
+			"speeding": [3, 6]
+		}
+	}
+]

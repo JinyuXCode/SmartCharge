@@ -1,9 +1,9 @@
 <template>
-	<view class="station-card">
+	<view class="station-card" aria-role="button" @tap="$emit('select', station.id)">
 		<view class="station-card__header">
 			<view class="station-card__title-row">
 				<image class="station-card__title-icon" src="/static/index/icon.png" mode="aspectFit" />
-				<text class="station-card__title">{{ station.titile }}</text>
+				<text class="station-card__title">{{ station.name }}</text>
 				<image
 					v-if="station.hot"
 					class="station-card__hot"
@@ -70,6 +70,7 @@
 			required: true
 		}
 	})
+	defineEmits(['select'])
 </script>
 
 <style scoped>

@@ -28,6 +28,12 @@
 			"style": {
 				"navigationBarTitleText": "我的"
 			}
+		},
+		{
+			"path": "pages/siteDetail/siteDetail",
+			"style": {
+				"navigationBarTitleText": "电站详情"
+			}
 		}
 	],
 	"globalStyle": {

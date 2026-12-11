@@ -9,4 +9,5 @@
 
 - 页面放在 `pages/` 下，并在 `pages.json` 注册。`pages` 数组的第一项是启动页。平台配置集中在 `manifest.json`。
 - 遵循 `.editorconfig` 规定的 UTF-8、LF 换行和 Tab 缩进。`unpackage/` 是 HBuilderX 的编译输出目录。
-- 修改页面、路由或平台能力后，按 [README.md](README.md) 的步骤分别编译两端，并在对应开发者工具中验证受影响的流程。记录实际验证的平台和仍待验证的内容。
+- 修改页面、路由或平台能力后，Codex 做必要的静态检查，并说明已检查的内容和待用户验证的流程。
+- 微信和支付宝小程序的编译、模拟器预览与真机调试由用户完成。操作步骤见 [README.md](README.md)。

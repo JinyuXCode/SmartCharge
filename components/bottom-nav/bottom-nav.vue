@@ -29,6 +29,7 @@
 
 <script setup>
 	import { onMounted } from 'vue'
+	import { scanCode } from '../../services/scan.js'
 
 	const props = defineProps({
 		current: {
@@ -69,15 +70,10 @@
 			if (item.url) {
 				await uni.switchTab({ url: item.url })
 			} else {
-				await uni.scanCode({})
-				uni.showToast({ title: '扫码成功', icon: 'success' })
+				await scanCode()
 			}
-		} catch (error) {
-			if (item.url) {
-				uni.showToast({ title: '页面打开失败', icon: 'none' })
-			} else if (!/cancel|取消|:fail 10$/i.test(error?.errMsg || '')) {
-				uni.showToast({ title: '扫码失败', icon: 'none' })
-			}
+		} catch {
+			uni.showToast({ title: '页面打开失败', icon: 'none' })
 		} finally {
 			actionPending = false
 		}
