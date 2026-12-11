@@ -1,25 +1,7 @@
 <template>
 	<view class="detail-page">
 		<scroll-view class="detail-page__content" scroll-y>
-			<view v-if="stationDetail?.announcement" class="detail-card detail-notice">
-				<view class="detail-notice__label">
-					<image class="detail-notice__icon" src="/static/detail/notice.png" mode="aspectFit" />
-					<text>公告</text>
-				</view>
-				<view class="detail-notice__divider" />
-				<view class="detail-notice__content">
-					<view
-						class="detail-notice__track"
-						:class="{ 'detail-notice__track--scrolling': noticeScrollDuration }"
-						:style="{ animationDuration: noticeScrollDuration }"
-					>
-						<view class="detail-notice__text">{{ stationDetail.announcement }}</view>
-						<view v-if="noticeScrollDuration" class="detail-notice__text" aria-hidden="true">
-							{{ stationDetail.announcement }}
-						</view>
-					</view>
-				</view>
-			</view>
+			<station-notice v-if="stationDetail?.announcement" :announcement="stationDetail.announcement" />
 
 			<view v-if="stationDetail" class="detail-card detail-station">
 				<text class="detail-station__name">{{ stationDetail.name }}</text>
@@ -112,7 +94,7 @@
 				<view class="detail-charging__row">
 					<view class="detail-charging__entry-label">
 						<image class="detail-charging__entry-icon" src="/static/detail/P.png" mode="aspectFit" />
-						<text>停车费用规则</text>
+						<text class="detail-charging__divider-text">停车费用规则</text>
 					</view>
 					<view class="detail-charging__more">
 						<text>绑定爱车</text>
@@ -146,7 +128,7 @@
 
 <script setup>
 	import { computed, ref } from 'vue'
-	import { onLoad, onReady, onResize } from '@dcloudio/uni-app'
+	import { onLoad } from '@dcloudio/uni-app'
 	import stationDetailData from '../../mock/station-details.json'
 	import mockStations from '../../mock/stations.json'
 	import { scanCode } from '../../services/scan.js'
@@ -155,8 +137,6 @@
 	// https://commons.wikimedia.org/wiki/File:BankOfChinaCanadaBuildingEVCharging.jpg
 	const { images: stationImages, details: stationDetails } = stationDetailData
 	const stationDetail = ref(null)
-	const noticeScrollDuration = ref('')
-	const noticeScrollSpeed = 36
 
 	const chargingPiles = computed(() => {
 		if (!stationDetail.value) {
@@ -178,23 +158,6 @@
 			stationDetail.value = { ...station, ...detail }
 		}
 	})
-
-	function updateNoticeScroll() {
-		if (!stationDetail.value?.announcement) {
-			return
-		}
-		const query = uni.createSelectorQuery()
-		query.select('.detail-notice__content').boundingClientRect()
-		query.select('.detail-notice__text').boundingClientRect()
-		query.exec(([content, text]) => {
-			noticeScrollDuration.value = content?.width && text?.width > content.width
-				? `${(text.width + uni.upx2px(48)) / noticeScrollSpeed}s`
-				: ''
-		})
-	}
-
-	onReady(updateNoticeScroll)
-	onResize(updateNoticeScroll)
 
 	function openStationLocation() {
 		const { latitude, longitude, name, address } = stationDetail.value
@@ -258,80 +221,6 @@
 		margin-top: 20rpx;
 		color: var(--smart-text-secondary);
 		font-size: 26rpx;
-	}
-
-	.detail-notice {
-		flex-direction: row;
-		align-items: center;
-		height: 80rpx;
-		padding: 0 28rpx;
-		margin-top: 20rpx;
-		border-radius: 40rpx;
-	}
-
-	.detail-notice__label {
-		display: flex;
-		flex-shrink: 0;
-		align-items: center;
-		color: #011E4F;
-		font-size: 28rpx;
-		font-weight: 600;
-		white-space: nowrap;
-	}
-
-	.detail-notice__icon {
-		width: 40rpx;
-		height: 40rpx;
-		margin-right: 8rpx;
-	}
-
-	.detail-notice__divider {
-		flex-shrink: 0;
-		width: 2rpx;
-		height: 28rpx;
-		margin: 0 20rpx;
-		background-color: var(--smart-border-color);
-	}
-
-	.detail-notice__content {
-		display: flex;
-		flex: 1;
-		min-width: 0;
-		height: 40rpx;
-		overflow: hidden;
-		color: var(--smart-text-secondary);
-		font-size: 26rpx;
-		line-height: 40rpx;
-	}
-
-	.detail-notice__track {
-		display: flex;
-		flex: none;
-		flex-wrap: nowrap;
-	}
-
-	.detail-notice__text {
-		flex: none;
-		white-space: nowrap;
-	}
-
-	.detail-notice__track--scrolling {
-		animation-name: detail-notice-scroll;
-		animation-timing-function: linear;
-		animation-iteration-count: infinite;
-	}
-
-	.detail-notice__track--scrolling .detail-notice__text {
-		margin-right: 48rpx;
-	}
-
-	@keyframes detail-notice-scroll {
-		from {
-			transform: translateX(0);
-		}
-		to {
-			transform: translateX(-50%);
-		}
 	}
 
 	.detail-station__name {
@@ -454,7 +343,7 @@
 		height: 44rpx;
 		padding: 0 10rpx;
 		border-radius: 8rpx;
-		background-color: var(--detail-pile-color);
+		background-color: var(--detail-pile-background);
 		box-sizing: border-box;
 		color: #FFFFFF;
 		line-height: 44rpx;
@@ -463,22 +352,25 @@
 	}
 
 	.detail-charging__pile-count {
-		color: var(--detail-pile-color);
+		color: var(--detail-pile-count-color);
 	}
 
 	.detail-charging__pile--slow {
-		--detail-pile-color: #167A39;
-		background-color: rgba(22, 122, 57, 0.1);
+		--detail-pile-background: #2FC365;
+		--detail-pile-count-color: #167A39;
+		background-color: rgba(47, 195, 101, 0.1);
 	}
 
 	.detail-charging__pile--fast {
-		--detail-pile-color: #B34600;
-		background-color: rgba(179, 70, 0, 0.1);
+		--detail-pile-background: #FF6912;
+		--detail-pile-count-color: #B34600;
+		background-color: rgba(255, 105, 18, 0.1);
 	}
 
 	.detail-charging__pile--speeding {
-		--detail-pile-color: #C8231C;
-		background-color: rgba(200, 35, 28, 0.1);
+		--detail-pile-background: #FF2E20;
+		--detail-pile-count-color: #C8231C;
+		background-color: rgba(255, 46, 32, 0.1);
 	}
 
 	.detail-charging__row {
@@ -578,10 +470,14 @@
 		background-color: #EFEFEF;
 	}
 
+	.detail-charging__divider-text{
+		color: #1A1D1B;
+	}
+
 	.detail-charging__parking-rule {
 		padding: 16rpx;
 		margin-top: 16rpx;
-		color: #64748B;
+		color: #475569;
 		font-size: 24rpx;
 		line-height: 32rpx;
 	}

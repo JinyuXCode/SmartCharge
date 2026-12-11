@@ -233,7 +233,7 @@
 		justify-content: center;
 		width: 34rpx;
 		height: 34rpx;
-		background-color: var(--station-pile-color);
+		background-color: var(--station-pile-background);
 		color: #FFFFFF;
 		font-size: 22rpx;
 		font-weight: 600;
@@ -244,21 +244,24 @@
 		display: flex;
 		align-items: center;
 		padding: 0 8rpx;
-		color: var(--station-pile-color);
+		color: var(--station-pile-count-color);
 		font-size: 22rpx;
 		font-weight: 600;
 		line-height: 1;
 	}
 
 	.station-card__pile--slow {
-		--station-pile-color: #167A39;
+		--station-pile-background: #2FC365;
+		--station-pile-count-color: #167A39;
 	}
 
 	.station-card__pile--fast {
-		--station-pile-color: #B34600;
+		--station-pile-background: #FF6912;
+		--station-pile-count-color: #B34600;
 	}
 
 	.station-card__pile--speeding {
-		--station-pile-color: #C8231C;
+		--station-pile-background: #FF2E20;
+		--station-pile-count-color: #C8231C;
 	}
 </style>
